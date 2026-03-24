@@ -5,6 +5,7 @@ import { BiMenu, BiX } from 'react-icons/bi'
 import { Button } from "@/components/ui/button"
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useAuthStore } from '@/store/authStore'
 
 const navLinks = [
   { name: "Programs", href: "/competetion" },
@@ -14,6 +15,18 @@ const navLinks = [
 function Header() {
   const [isOpen, setIsOpen] = useState(false)
   const pathname = usePathname()
+  const { user, logout } = useAuthStore()
+
+  const handleLogout = async () => {
+    await logout()
+    // Redirect to home page after logout
+    window.location.href = '/'
+  }
+
+  // Add dashboard link for authenticated users
+  const authenticatedNavLinks = user
+    ? [...navLinks, { name: "Dashboard", href: "/dashboard" }]
+    : navLinks
 
   return (
     <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-md shadow-sm">
@@ -47,12 +60,25 @@ function Header() {
             </h1>
           </Link>
 
-          {/* Right - Login */}
-          <Link href="/login">
-            <Button className="bg-red-600 hover:bg-red-700 text-white px-4 py-1 text-sm">
-              Login
-            </Button>
-          </Link>
+          {/* Right - Auth */}
+          {user ? (
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium text-gray-700">{user.name}</span>
+              <Button
+                onClick={handleLogout}
+                variant="outline"
+                className="text-xs px-3 py-1"
+              >
+                Logout
+              </Button>
+            </div>
+          ) : (
+            <Link href="/login">
+              <Button className="bg-red-600 hover:bg-red-700 text-white px-4 py-1 text-sm">
+                Login
+              </Button>
+            </Link>
+          )}
 
         </div>
 
@@ -68,7 +94,7 @@ function Header() {
 
           {/* Menu */}
           <nav className="flex items-center gap-8">
-            {navLinks.map((link) => {
+            {authenticatedNavLinks.map((link) => {
               const isActive = pathname === link.href
 
               return (
@@ -92,11 +118,26 @@ function Header() {
               )
             })}
 
-            <Link href="/login">
-              <Button className="bg-red-600 hover:bg-red-700 text-white rounded-full px-6">
-                Login
-              </Button>
-            </Link>
+            {user ? (
+              <div className="flex items-center gap-4">
+                <span className="text-sm font-medium text-gray-700">
+                  Welcome, {user.name}
+                </span>
+                <Button
+                  onClick={handleLogout}
+                  variant="outline"
+                  className="rounded-full px-6"
+                >
+                  Logout
+                </Button>
+              </div>
+            ) : (
+              <Link href="/login">
+                <Button className="bg-red-600 hover:bg-red-700 text-white rounded-full px-6">
+                  Login
+                </Button>
+              </Link>
+            )}
           </nav>
 
         </div>
@@ -105,7 +146,7 @@ function Header() {
       {/* 🔹 Mobile Menu */}
       {isOpen && (
         <div className="md:hidden bg-white shadow-lg px-6 py-4 space-y-4 animate-in slide-in-from-top duration-300">
-          {navLinks.map((link) => {
+          {authenticatedNavLinks.map((link) => {
             const isActive = pathname === link.href
 
             return (
